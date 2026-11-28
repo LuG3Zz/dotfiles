@@ -17,7 +17,7 @@ map({ "n", "x" }, "<leader>kd", function()
   require("config.translate").show()
 end, { desc = "Translate word" })
 
--- ====== 主题切换（持久化，gruvbox ⇆ catppuccin）======
+-- ====== 主题切换（持久化：gruvbox → catppuccin → base46-gruvbox）======
 map("n", "<leader>uC", function()
   require("config.theme").toggle()
 end, { desc = "Toggle theme" })
