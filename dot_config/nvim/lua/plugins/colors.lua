@@ -33,6 +33,16 @@ return {
     },
   },
 
+  -- NvChad 的 base46 主题引擎（不依赖 NvChad），lazy：用 :colorscheme base46-* 时才加载
+  {
+    "duxlabs-dev/base46",
+    lazy = true,
+    opts = {
+      transparency = true, -- 跟随当前透明背景风格
+      term_colors = false, -- 终端 16 色交给 DMS/alacritty 管理，别让主题覆盖
+    },
+  },
+
   -- 应用持久化主题：覆盖 LazyVim 的 colorscheme 函数（默认要求 tokyonight）
   {
     "LazyVim/LazyVim",

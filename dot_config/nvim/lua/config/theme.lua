@@ -36,19 +36,19 @@ local function setup_catppuccin()
   done.catppuccin = true
 end
 
---- 应用主题（首次调用时完成对应 setup）
----@param name "gruvbox"|"catppuccin"
+--- 应用主题（首次调用时完成对应 setup；其它名字按普通 colorscheme 处理）
+---@param name string gruvbox / catppuccin / base46-xxx ...
 function M.apply(name)
   if name == "catppuccin" then
     setup_catppuccin()
-  else
+  elseif name == "gruvbox" then
     setup_gruvbox()
   end
   pcall(vim.cmd.colorscheme, name)
 end
 
 --- 读取持久化的主题名（默认 gruvbox）
----@return "gruvbox"|"catppuccin"
+---@return string
 function M.saved()
   local ok, lines = pcall(vim.fn.readfile, vim.fn.stdpath("state") .. "/theme")
   if ok and lines and lines[1] and lines[1] ~= "" then
@@ -63,9 +63,9 @@ function M.save(name)
   vim.fn.writefile({ name }, vim.fn.stdpath("state") .. "/theme")
 end
 
---- 在 gruvbox / catppuccin 之间切换并持久化
+--- 在 gruvbox / catppuccin / base46-gruvbox 之间切换并持久化
 function M.toggle()
-  local themes = { "gruvbox", "catppuccin" }
+  local themes = { "gruvbox", "catppuccin", "base46-gruvbox" }
   local current = vim.g.colors_name or "gruvbox"
   local next_name = (themes[1] == current and themes[2])
     or (themes[2] == current and themes[1])
