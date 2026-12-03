@@ -37,3 +37,12 @@ done
 if [ -f ~/.zshrc_custom ]; then
     source ~/.zshrc_custom
 fi
+
+# --- GitHub mirror: refresh before paru updates (6h freshness window) ---
+paru() {
+  if [ "${1:-}" = "-Syu" ] || [ "${1:-}" = "-Sua" ] || [ "${1:-}" = "-Sy" ]; then
+    gh-mirror-select --max-age 21600 >/dev/null 2>&1 || true
+  fi
+  command paru "$@"
+}
+export PATH="$HOME/.npm-global/bin:$PATH"
