@@ -9,8 +9,6 @@ set +e
 ~/.config/mango/scripts/rotation_daemon.sh --watch >/dev/null 2>&1 &
 
 
-# dms
-dms run >/dev/null 2>&1 &
 
 # ime
 fcitx5 --replace -d >/dev/null 2>&1 &

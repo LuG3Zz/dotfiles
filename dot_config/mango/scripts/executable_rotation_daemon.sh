@@ -47,9 +47,9 @@ fi
 # ── 守护模式 ──
 monitor-sensor 2>/dev/null | while read -r line; do
 	case "$line" in
-	*AccelerometerOrientation:*normal*) set_rr 0 ;;
-	*AccelerometerOrientation:*left-up*) set_rr 1 ;;
-	*AccelerometerOrientation:*bottom-up*) set_rr 2 ;;
-	*AccelerometerOrientation:*right-up*) set_rr 3 ;;
+	*"orientation changed: normal"*) set_rr 0 ;;
+	*"orientation changed: left-up"*) set_rr 1 ;;
+	*"orientation changed: bottom-up"*) set_rr 2 ;;
+	*"orientation changed: right-up"*) set_rr 3 ;;
 	esac
 done
