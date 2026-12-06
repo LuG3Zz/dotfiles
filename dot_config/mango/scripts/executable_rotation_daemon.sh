@@ -34,11 +34,12 @@ current_transform() {
 }
 
 if [ "${1:-}" = "--cycle" ]; then
+	# rr 是枚举索引: 0=normal 1=90 2=180 3=270 (4+=flipped 系, 会镜像!)
 	case "$(current_transform)" in
-	normal) set_rr 90 ;;
-	90 | left) set_rr 180 ;;
-	180 | upside_down) set_rr 270 ;;
-	*) set_rr 0 ;;
+	90 | 1) set_rr 2 ;;
+	180 | 2) set_rr 3 ;;
+	270 | 3) set_rr 0 ;;
+	*) set_rr 1 ;;
 	esac
 	exit 0
 fi
@@ -47,8 +48,8 @@ fi
 monitor-sensor 2>/dev/null | while read -r line; do
 	case "$line" in
 	*AccelerometerOrientation:*normal*) set_rr 0 ;;
-	*AccelerometerOrientation:*left-up*) set_rr 90 ;;
-	*AccelerometerOrientation:*bottom-up*) set_rr 180 ;;
-	*AccelerometerOrientation:*right-up*) set_rr 270 ;;
+	*AccelerometerOrientation:*left-up*) set_rr 1 ;;
+	*AccelerometerOrientation:*bottom-up*) set_rr 2 ;;
+	*AccelerometerOrientation:*right-up*) set_rr 3 ;;
 	esac
 done
