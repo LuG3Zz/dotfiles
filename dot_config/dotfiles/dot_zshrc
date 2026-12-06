@@ -46,3 +46,6 @@ paru() {
   command paru "$@"
 }
 export PATH="$HOME/.npm-global/bin:$PATH"
+
+# NextTodo 待办服务
+export NEXTTODO_URL=http://127.0.0.1:8080
