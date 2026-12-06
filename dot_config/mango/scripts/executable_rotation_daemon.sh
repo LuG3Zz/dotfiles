@@ -16,16 +16,20 @@ grep -qs accel /sys/bus/iio/devices/iio:device*/name 2>/dev/null || exit 0
 
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 
-# rr 数值 (0/90/180/270)
+# rr 数值 (0/90/180/270); 值未变则静默跳过; 开机首次对齐不提示
 set_rr() {
-	local rr="$1"
+	local rr="$1" quiet="${2:-}"
+	local state="$HOME/.cache/mango-rotation.state"
+	[ -f "$state" ] && [ "$(cat "$state" 2>/dev/null)" = "$rr" ] && return 0
 	local line
 	line="$(grep "^monitor_rule=name:$NAME," "$BASE" | head -1)"
 	[ -z "$line" ] && return 1
 	line="$(printf '%s' "$line" | sed -E "s/(,rr:)[0-9]+/\\1${rr}/")"
 	echo "$line" >"$CONF"
 	mmsg dispatch reload_config >/dev/null 2>&1
-	notify-send -a "mango" "屏幕旋转" "$NAME → rr:$rr" -t 2000 2>/dev/null
+	mkdir -p "$(dirname "$state")"
+	echo "$rr" >"$state"
+	[ "$quiet" = "quiet" ] || notify-send -a "mango" "屏幕旋转" "$NAME → rr:$rr" -t 2000 2>/dev/null
 }
 
 # 当前 transform (mmsg 返回 normal/left/upside_down/right 等)
@@ -45,11 +49,15 @@ if [ "${1:-}" = "--cycle" ]; then
 fi
 
 # ── 守护模式 ──
+# 首个事件 = 开机对齐, 静默处理不弹通知
+FIRST=1
 monitor-sensor 2>/dev/null | while read -r line; do
+	Q=""; [ "$FIRST" = 1 ] && Q=quiet
 	case "$line" in
-	*"orientation changed: normal"*) set_rr 0 ;;
-	*"orientation changed: left-up"*) set_rr 1 ;;
-	*"orientation changed: bottom-up"*) set_rr 2 ;;
-	*"orientation changed: right-up"*) set_rr 3 ;;
+	*"orientation changed: normal"*) set_rr 0 "$Q" ;;
+	*"orientation changed: left-up"*) set_rr 1 "$Q" ;;
+	*"orientation changed: bottom-up"*) set_rr 2 "$Q" ;;
+	*"orientation changed: right-up"*) set_rr 3 "$Q" ;;
 	esac
+	FIRST=0
 done
