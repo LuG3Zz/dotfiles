@@ -12,7 +12,11 @@ if pgrep -x wf-recorder >/dev/null 2>&1; then
 	pkill -INT -x wf-recorder
 	sleep 0.6
 	LAST="$(ls -t "$VIDDIR"/rec-*.mp4 2>/dev/null | head -1)"
-	notify-send -a "mango" "录屏已停止" "${LAST:-$(basename "$LAST" 2>/dev/null)}"
+	if [ -n "$LAST" ]; then
+		notify-send -a "mango" "录屏已停止" "${LAST##*/}"
+	else
+		notify-send -a "mango" "录屏已停止" "未找到录制文件"
+	fi
 else
 	MON="$(mmsg get all-clients | jq -r '.clients[] | select(.is_focused == true) | .monitor' | head -1)"
 	[ -z "$MON" ] && MON="$(mmsg get all-monitors | jq -r '.monitors[] | select(.active == true) | .name' | head -1)"

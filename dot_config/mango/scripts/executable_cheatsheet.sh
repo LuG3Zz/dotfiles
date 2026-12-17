@@ -40,7 +40,7 @@ function parse_file() {
     fi
 
     # 提取 bind, mousebind, axisbind 行
-    if [[ "$line" =~ ^(bind|mousebind|axisbind)=(.+)$ ]]; then
+    if [[ "$line" =~ ^(bind[a-z]*|mousebind|axisbind|gesturebind)=(.+)$ ]]; then
       type="${BASH_REMATCH[1]}"
       rest="${BASH_REMATCH[2]}"
       # 将行写入临时文件，格式化为易读的表格

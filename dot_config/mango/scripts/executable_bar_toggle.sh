@@ -18,7 +18,8 @@ EOF
 ) || { echo "settings.json 不可读" >&2; exit 1; }
 
 if [ "$IS_ISLAND" = "True" ]; then
-	python3 - "$CFG" <<'EOF' || { echo "settings.json 结构异常, 未改动" >&2; exit 1; }
+	# 岛模式: 翻 enabled 的同一次读取里直接输出新状态 (python 3 读 → 2 读)
+	SHOWN=$(python3 - "$CFG" <<'EOF' || { echo "settings.json 结构异常, 未改动" >&2; exit 1; }
 import json, sys
 path = sys.argv[1]
 cfg = json.load(open(path))
@@ -28,18 +29,18 @@ if not bars:
 bar = bars[0]
 bar["enabled"] = not bar.get("enabled", True)
 json.dump(cfg, open(path, "w"), indent=2, ensure_ascii=False)
+print(bool(bar["enabled"]) and bool(bar.get("visible", True)))
 EOF
+) || exit 1
 else
 	dms ipc call bar toggle index 0 >/dev/null 2>&1 || { echo "bar toggle IPC 失败" >&2; exit 1; }
-fi
-
-# 统一语义: (enabled 且 visible) = 可见, 据此提示
-SHOWN=$(python3 - "$CFG" <<'EOF'
+	SHOWN=$(python3 - "$CFG" <<'EOF'
 import json, sys
 b = json.load(open(sys.argv[1]))["barConfigs"][0]
 print(bool(b.get("enabled", True)) and bool(b.get("visible", True)))
 EOF
 )
+fi
 if [ "$SHOWN" = "True" ]; then
 	notify-send -a "mango" "bar 已显示" "SUPER+B 再按一次隐藏" &
 else
