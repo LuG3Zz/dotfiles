@@ -2,8 +2,8 @@
 # monitor-picker.sh — 显示器操作弹窗 (SUPER+m)
 # fuzzel 菜单: 焦点跨屏 / 送窗跨屏 / 光标屏电源 / 虚拟显示器; Esc 取消
 set -u
-FZ_CFG="$HOME/.cache/mango/fuzzel-theme.ini"
-FZ_ARGS=()
+FZ_CFG="$HOME/.cache/mango/fz-secondary.ini"
+FZ_ARGS=(--lines=10)
 [ -f "$FZ_CFG" ] && FZ_ARGS=(--config "$FZ_CFG")
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 

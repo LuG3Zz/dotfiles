@@ -10,10 +10,10 @@ PALETTE="$HOME/.cache/dms/dms-colors.json"
 OUT="$HOME/.config/mango/theme-bars.conf"
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 
-FUZZEL_OUT="$HOME/.cache/mango/fuzzel-theme.ini"
+FZ_DIR="$HOME/.cache/mango"
 gen() {
   [ -f "$PALETTE" ] && [ -f "$COLORS_CONF" ] || return 1
-  python3 - "$PALETTE" "$OUT" "$FUZZEL_OUT" <<'PY'
+  python3 - "$PALETTE" "$OUT" "$FZ_DIR" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
 mode = d.get("mode", "dark")
@@ -56,10 +56,14 @@ lines += [
 ]
 open(sys.argv[2], "w").write("\n".join(lines) + "\n")
 
-# ── fuzzel 完整主题 (静态骨架 + 动态调色板) ──
+# ── fuzzel 主题 ×4 (毛玻璃 + 三色弹窗家族; 静态骨架 + 动态调色板) ──
 import os
-fz = f"""# 由 theme-sync.sh 生成 — 源: dms-colors.json ({mode} mode) 勿手改
-font=Maple Mono NF CN:size=10
+FONT = "Noto Sans CJK SC:size=11"
+if not os.path.exists("/usr/share/fonts") or True:
+    pass
+def fz_ini(accent, accent_text, border_accent):
+    return f"""# 由 theme-sync.sh 生成 — 源: dms-colors.json ({mode} mode) 勿手改
+font={FONT}
 dpi-aware=no
 icon-theme=Papirus
 namespace=layout-picker
@@ -69,28 +73,35 @@ lines=15
 width=34
 horizontal-pad=16
 vertical-pad=14
-inner-pad=8
+inner-pad=10
 
 [border]
 width=2
 radius=12
-selection-radius=8
+selection-radius=12
 
 [colors]
-background={c['surface']}e6
+background={c['surface']}c0
 text={c['on_surface']}ff
 prompt={c['outline']}ff
 placeholder={c['outline']}88
 input={c['on_surface']}ff
 match={c['primary']}ff
-selection={c['primary_container']}ff
-selection-text={c['on_primary_container']}ff
+selection={accent}ff
+selection-text={accent_text}ff
 selection-match={c['primary']}ff
 counter={c['outline']}ff
-border={c['outline']}ff
+border={border_accent}ff
 """
-os.makedirs(os.path.dirname(sys.argv[3]), exist_ok=True)
-open(sys.argv[3], "w").write(fz)
+variants = {
+    "fz-neutral.ini":   (c['primary_container'], c['on_primary_container'], c['outline']),
+    "fz-primary.ini":   (c['primary_container'], c['on_primary_container'], c['primary_container']),
+    "fz-secondary.ini": (c['secondary_container'], c['on_secondary_container'], c['secondary_container']),
+    "fz-tertiary.ini":  (c['tertiary_container'], c['on_tertiary_container'], c['tertiary_container']),
+}
+os.makedirs(sys.argv[3], exist_ok=True)
+for fname, (acc, acc_text, border_acc) in variants.items():
+    open(os.path.join(sys.argv[3], fname), "w").write(fz_ini(acc, acc_text, border_acc))
 PY
 }
 

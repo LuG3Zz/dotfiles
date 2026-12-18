@@ -2,8 +2,8 @@
 # layout-picker.sh — 布局可视化选择器 (SUPER+ALT+Tab)
 # fuzzel 弹窗: 中文标签 [技术名], Enter 应用; Esc 取消不动
 set -u
-FZ_CFG="$HOME/.cache/mango/fuzzel-theme.ini"
-FZ_ARGS=()
+FZ_CFG="$HOME/.cache/mango/fz-primary.ini"
+FZ_ARGS=(--lines=15)
 [ -f "$FZ_CFG" ] && FZ_ARGS=(--config "$FZ_CFG")
 
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"

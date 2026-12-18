@@ -6,13 +6,13 @@
 # 快照含 /proc/<pid>/cmdline 与 cwd, 重放原样重launch; scratchpad/桌宠/无名窗不采集
 set -u
 DIR="$HOME/.local/state/mango/scenes"
-FZ_CFG="$HOME/.cache/mango/fuzzel-theme.ini"
+FZ_CFG="$HOME/.cache/mango/fz-tertiary.ini"
 FZ_ARGS=()
 [ -f "$FZ_CFG" ] && FZ_ARGS=(--config "$FZ_CFG")
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 mkdir -p "$DIR"
 
-fz() { fuzzel "${FZ_ARGS[@]}" --dmenu "$@" 2>/dev/null; }
+fz() { fuzzel "${FZ_ARGS[@]}" --lines=10 --dmenu "$@" 2>/dev/null; }
 
 # ── 采集当前会话 → 场景文件 ──
 capture() {  # $1 = 场景名
