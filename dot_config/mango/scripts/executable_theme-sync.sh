@@ -10,9 +10,10 @@ PALETTE="$HOME/.cache/dms/dms-colors.json"
 OUT="$HOME/.config/mango/theme-bars.conf"
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 
+FUZZEL_OUT="$HOME/.cache/mango/fuzzel-theme.ini"
 gen() {
   [ -f "$PALETTE" ] && [ -f "$COLORS_CONF" ] || return 1
-  python3 - "$PALETTE" "$OUT" <<'PY'
+  python3 - "$PALETTE" "$OUT" "$FUZZEL_OUT" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
 mode = d.get("mode", "dark")
@@ -54,6 +55,42 @@ lines += [
     f"split_color={hx('primary')}",
 ]
 open(sys.argv[2], "w").write("\n".join(lines) + "\n")
+
+# ── fuzzel 完整主题 (静态骨架 + 动态调色板) ──
+import os
+fz = f"""# 由 theme-sync.sh 生成 — 源: dms-colors.json ({mode} mode) 勿手改
+font=Maple Mono NF CN:size=10
+dpi-aware=no
+icon-theme=Papirus
+namespace=layout-picker
+prompt=布局
+placeholder=输入过滤…
+lines=15
+width=34
+horizontal-pad=16
+vertical-pad=14
+inner-pad=8
+
+[border]
+width=2
+radius=12
+selection-radius=8
+
+[colors]
+background={c['surface']}e6
+text={c['on_surface']}ff
+prompt={c['outline']}ff
+placeholder={c['outline']}88
+input={c['on_surface']}ff
+match={c['primary']}ff
+selection={c['primary_container']}ff
+selection-text={c['on_primary_container']}ff
+selection-match={c['primary']}ff
+counter={c['outline']}ff
+border={c['outline']}ff
+"""
+os.makedirs(os.path.dirname(sys.argv[3]), exist_ok=True)
+open(sys.argv[3], "w").write(fz)
 PY
 }
 

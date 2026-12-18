@@ -2,6 +2,10 @@
 # layout-picker.sh — 布局可视化选择器 (SUPER+ALT+Tab)
 # fuzzel 弹窗: 中文标签 [技术名], Enter 应用; Esc 取消不动
 set -u
+FZ_CFG="$HOME/.cache/mango/fuzzel-theme.ini"
+FZ_ARGS=()
+[ -f "$FZ_CFG" ] && FZ_ARGS=(--config "$FZ_CFG")
+
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 
 list="平铺 (主从) [tile]
@@ -20,7 +24,7 @@ list="平铺 (主从) [tile]
 纵向均匀 [vertical_fair]
 ⟳ 重置全部 (tag.conf 策略) [__reset__]"
 
-choice="$(printf '%s\n' "$list" | fuzzel --dmenu -p "布局" 2>/dev/null)" || exit 0
+choice="$(printf '%s\n' "$list" | fuzzel "${FZ_ARGS[@]}" --dmenu -p "布局" 2>/dev/null)" || exit 0
 [ -z "$choice" ] && exit 0
 layout="$(printf '%s' "$choice" | sed -n 's/^.*\[\([^]]*\)\]$/\1/p')"
 [ -z "$layout" ] && exit 0
