@@ -2,8 +2,9 @@
 
 # 配置文件和输出临时文件
 CONFIG_DIR="$HOME/.config/mango"
-MAIN_CONFIG="$CONFIG_DIR/bind.conf" # 根据你的实际主配置文件名调整
+MAIN_CONFIG="$CONFIG_DIR/bind.conf"
 TEMP_FILE="/tmp/mangowc_cheatsheet.txt"
+declare -A VARS
 
 # 颜色定义（可选，用于终端显示）
 HEADER_COLOR="\033[1;34m"
@@ -19,11 +20,11 @@ function parse_file() {
     return
   fi
 
-  # 读取文件，去除注释和空行，提取 bind/mousebind/axisbind 行
+  # 读取文件，去除注释和空行，提取分区横幅与 bind/mousebind/axisbind 行
   while IFS= read -r line; do
-    # 去除行内注释（#后面的内容），但保留引号内的部分（这里简化处理，假设注释独立成行）
+    # 分区横幅先识别 (含 ═ 的整行注释; 必须在去行内注释之前, 否则会被切成空行)
+    [[ "$line" == *"═"* ]] && { echo -e "" >>"$TEMP_FILE"; echo -e "$line" >>"$TEMP_FILE"; continue; }
     line="${line%%#*}"
-    # 跳过空行
     [[ -z "$line" ]] && continue
 
     # 处理 source 指令
@@ -39,11 +40,20 @@ function parse_file() {
       continue
     fi
 
-    # 提取 bind, mousebind, axisbind 行
+    # 记录变量定义
+    if [[ "$line" =~ ^var=([a-zA-Z_][a-zA-Z0-9_]*),(.*)$ ]]; then
+      VARS["${BASH_REMATCH[1]}"]="${BASH_REMATCH[2]}"
+      continue
+    fi
+
+    # 提取 bind 系行, 并展开 $var 变量
     if [[ "$line" =~ ^(bind[a-z]*|mousebind|axisbind|gesturebind)=(.+)$ ]]; then
       type="${BASH_REMATCH[1]}"
       rest="${BASH_REMATCH[2]}"
-      # 将行写入临时文件，格式化为易读的表格
+      for k in "${!VARS[@]}"; do
+        rep="${VARS[$k]}"      # 先取值再替换 (bash 替换字段里不能直接嵌套 ${VARS[$k]})
+        rest="${rest//\$${k}/${rep}}"
+      done
       echo -e "$type\t$rest" >>"$TEMP_FILE"
     fi
   done <"$file"
