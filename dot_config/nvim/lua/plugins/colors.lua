@@ -1,4 +1,7 @@
--- 主题：默认 gruvbox，可切 catppuccin（<leader>uC，持久化）
+-- 主题：所有主题的 opts 集中在这里（唯一来源，勿在别处重复 setup）。
+-- 各主题均懒加载：:colorscheme <name> 时由 lazy.nvim 的 ColorSchemePre
+-- 自动加载（按 colors/<name>.lua 匹配，见 config/theme.lua），
+-- 因此永远只加载当前主题，切换到哪个才加载哪个。
 
 return {
   -- 禁用 LazyVim 默认的 tokyonight
@@ -6,8 +9,7 @@ return {
 
   {
     "ellisonleao/gruvbox.nvim",
-    lazy = false,
-    priority = 1000,
+    lazy = true,
     opts = {
       transparent_mode = true,
       contrast = "soft",
@@ -43,7 +45,8 @@ return {
     },
   },
 
-  -- 应用持久化主题：覆盖 LazyVim 的 colorscheme 函数（默认要求 tokyonight）
+  -- 应用持久化主题：覆盖 LazyVim 的 colorscheme 函数（默认要求 tokyonight）。
+  -- LazyVim/LazyVim 是第一个 start 插件，此时 lazy.nvim 已完成 spec 解析。
   {
     "LazyVim/LazyVim",
     opts = {

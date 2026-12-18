@@ -10,7 +10,8 @@ function M.show()
   if vim.fn.mode():find('^[vV]') then
     text = vim.fn.getregion(vim.fn.getpos("'<"), vim.fn.getpos("'>"), { type = vim.fn.mode() })
     text = table.concat(text or {}, ' ')
-    vim.cmd('normal! <Esc>')
+  -- :normal 不解释 <> 记法；nvim_input 会把按键记法翻译成真实按键
+  vim.api.nvim_input('<Esc>')
   else
     text = vim.fn.expand('<cword>')
   end

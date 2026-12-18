@@ -35,6 +35,7 @@ return {
     end,
     keys = {
       { "<leader>X", "<cmd>AsyncTask file-run<cr>", desc = "Run file" },
+      { "<leader>Cc", "<cmd>AsyncTask file-build<cr>", desc = "Compile current file" },
       { "<leader>Cb", "<cmd>AsyncTask cargo-build<cr>", desc = "Cargo build" },
       { "<leader>Ct", "<cmd>AsyncTask cargo-test<cr>", desc = "Cargo test" },
       { "<leader>Ck", "<cmd>AsyncTask cargo-check<cr>", desc = "Cargo check" },
@@ -84,11 +85,17 @@ return {
         "<leader>e",
         function()
           require("oil").open_float()
-          vim.defer_fn(function()
-            if require("oil").get_cursor_entry() then
-              require("oil").open_preview({})
-            end
-          end, 400)
+          -- 浮窗渲染完成（oil 触发 OilEnter 事件）后自动打开预览，
+          -- 替代原来 400ms 的定值延时
+          vim.api.nvim_create_autocmd("User", {
+            pattern = "OilEnter",
+            once = true,
+            callback = function(ev)
+              if vim.bo[ev.data.buf].filetype == "oil" then
+                require("oil").open_preview({})
+              end
+            end,
+          })
         end,
         desc = "File explorer (oil, float + preview)",
       },

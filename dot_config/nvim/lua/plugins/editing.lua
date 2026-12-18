@@ -16,8 +16,13 @@ return {
     },
   },
 
-  -- ====== 多光标 ======
-  { "yaocccc/visual-multi.nvim" },
+  -- ====== 多光标（按键触发加载；插件的全部映射在加载后自动生效）======
+  {
+    "yaocccc/visual-multi.nvim",
+    keys = {
+      { "<C-n>", mode = { "n", "x" }, desc = "Multi-cursor: select word" },
+    },
+  },
 
   -- ====== 光标动画 ======
   {
@@ -31,20 +36,6 @@ return {
 
   -- ====== 彩色窗口分隔线 ======
   { "nvim-zh/colorful-winsep.nvim", event = { "WinNew" }, opts = {} },
-
-  -- ====== 迷你命令行 ======
-  {
-    "rachartier/tiny-cmdline.nvim",
-    event = "VeryLazy",
-    init = function()
-      vim.g.tiny_cmdline = {
-        width = { value = "70%" },
-        prompt_prefix = " ",
-        position = { y = "1%" },
-        native_types = {},
-      }
-    end,
-  },
 
   -- ====== 行移动 ======
   {
@@ -90,9 +81,7 @@ return {
     "kevinhwang91/nvim-ufo",
     dependencies = { "kevinhwang91/promise-async" },
     event = "BufReadPost",
-    init = function()
-      vim.o.foldlevel = 99
-    end,
+    -- foldlevel = 99 统一在 config/options.lua 设置，避免两处维护
     opts = {
       provider_selector = function()
         return { "treesitter", "indent" }

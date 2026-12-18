@@ -30,7 +30,7 @@ require("lazy").setup({
     version = false, -- always use the latest git commit
     -- version = "*", -- try installing the latest stable version for plugins that support semver
   },
-  install = { colorscheme = { "tokyonight", "habamax" } },
+  install = { colorscheme = { "habamax" } }, -- 首次安装缺插件时的兜底配色（tokyonight 已禁用）
   checker = {
     enabled = true, -- check for plugin updates periodically
     notify = false, -- notify on update

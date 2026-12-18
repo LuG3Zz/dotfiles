@@ -46,8 +46,8 @@ return {
   -- ====== Cargo 依赖管理（内置 LSP：blink 直接拿到版本补全/hover/code action）======
   {
     "saecki/crates.nvim",
+    -- 仅在 Cargo.toml 加载（补全/hover/code action 只在这个文件里生效）
     event = { "BufRead Cargo.toml" },
-    ft = { "rust", "toml" },
     config = function()
       require("crates").setup({
         lsp = {
@@ -69,18 +69,23 @@ return {
   },
 
   -- ====== AI 补全（minuet + DeepSeek ghost text，<M-m> 开关）======
+  -- 默认 auto_trigger_ft 为空、不主动补全，因此只由 <M-m> 触发加载
   {
     "milanglacier/minuet-ai.nvim",
-    event = "VeryLazy",
+    keys = {
+      { "<M-m>", "<cmd>Minuet virtualtext toggle<cr>", desc = "Minuet: toggle ghost text" },
+    },
     config = function()
-      -- 从 opencode auth.json 读取 DeepSeek Key
-      local key = nil
-      local f = io.open(vim.fn.expand("~/.local/share/opencode/auth.json"), "r")
-      if f then
-        local ok, data = pcall(vim.json.decode, f:read("*a"))
-        f:close()
-        if ok and data and data.deepseek and data.deepseek.key then
-          key = data.deepseek.key
+      -- DeepSeek Key：优先环境变量，其次从 opencode auth.json 读取
+      local key = os.getenv("DEEPSEEK_API_KEY")
+      if not key then
+        local f = io.open(vim.fn.expand("~/.local/share/opencode/auth.json"), "r")
+        if f then
+          local ok, data = pcall(vim.json.decode, f:read("*a"))
+          f:close()
+          if ok and data and data.deepseek and data.deepseek.key then
+            key = data.deepseek.key
+          end
         end
       end
       if not key then
@@ -113,8 +118,5 @@ return {
         fetching_timeout = 2000,
       })
     end,
-    keys = {
-      { "<M-m>", "<cmd>Minuet virtualtext toggle<cr>", desc = "Minuet: toggle ghost text" },
-    },
   },
 }

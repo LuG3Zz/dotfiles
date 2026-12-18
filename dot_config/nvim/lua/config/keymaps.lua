@@ -2,28 +2,34 @@
 -- Default keymaps: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- 这里只放个人习惯；LazyVim 已覆盖的（补全回车、quickfix <leader>xq、
 -- grug-far <leader>sr、拼写 <leader>us 等）不用重复定义。
+-- 与插件绑定的按键一律写在对应插件 spec 的 keys 里（懒加载入口与声明合一），
+-- 不要在这里重复。
+-- 例外：覆盖 LazyVim 默认 keymaps 的入口（如 <leader>ft）写在这里，本文件
+-- 在 LazyVim keymaps 之后加载，直接覆盖即可。
 
 local map = vim.keymap.set
-
--- ====== Cargo / Rust（asynctasks，定义见 plugins/tools.lua 的 lazy keys）======
--- <leader>Cc = file-build：只编译当前文件，报错进 quickfix（]q/[q 浏览）
-map("n", "<leader>Cc", "<cmd>AsyncTask file-build<CR>", { desc = "Compile current file" })
-
--- ====== 撤销树 ======
-map("n", "<leader>uu", "<cmd>UndotreeToggle<CR>", { desc = "Undo tree" })
 
 -- ====== 翻译 ======
 map({ "n", "x" }, "<leader>kd", function()
   require("config.translate").show()
 end, { desc = "Translate word" })
 
+-- ====== 浮动终端：居中悬浮，定位到当前文件所在目录 ======
+-- 覆盖 LazyVim 默认的 <leader>ft（底部 + 项目根目录）
+map("n", "<leader>ft", function()
+  local buf = vim.api.nvim_get_current_buf()
+  local file = vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) or ""
+  local dir = file ~= "" and vim.fs.dirname(file) or ""
+  Snacks.terminal(nil, {
+    cwd = dir ~= "" and dir or LazyVim.root(),
+    win = { position = "float", width = 0.8, height = 0.8, border = "rounded" },
+  })
+end, { desc = "Terminal (float, file dir)" })
+
 -- ====== 主题切换（持久化：gruvbox → catppuccin → base46-gruvbox）======
 map("n", "<leader>uC", function()
   require("config.theme").toggle()
 end, { desc = "Toggle theme" })
-
--- ====== Vimwiki ======
-map("n", "<leader>W", "<cmd>VimwikiIndex<CR>", { desc = "Vimwiki index" })
 
 -- ====== 折叠导航（nvim-ufo）======
 map("n", "zv", "zMzvzz", { desc = "Close folds except current" })
