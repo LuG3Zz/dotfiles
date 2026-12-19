@@ -5,7 +5,7 @@
 set -u
 FZ_CFG="$HOME/.cache/mango/fz-primary.ini"
 FZ_ARGS=()
-[ -f "$FZ_CFG" ] && FZ_ARGS=(--config "$FZ_CFG" --lines=9)
+[ -f "$FZ_CFG" ] && FZ_ARGS=(--config "$FZ_CFG")   # --lines 由条目数动态决定 (重复传参时 fuzzel 取第一个)
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 CONF="$HOME/.config/mango/menu.conf"
 [ -f "$CONF" ] || { notify-send -a "mango" "总控台" "menu.conf 缺失" -t 2000 2>/dev/null; exit 1; }
@@ -13,7 +13,7 @@ CONF="$HOME/.config/mango/menu.conf"
 list="$(grep -vE '^\s*#|^\s*$' "$CONF")"
 [ -z "$list" ] && exit 0
 n=$(printf '%s\n' "$list" | grep -c .)
-[ "$n" -gt 12 ] && n=12
+[ "$n" -gt 15 ] && n=15
 
 choice="$(printf '%s\n' "$list" | fuzzel "${FZ_ARGS[@]}" --lines="$n" --dmenu -p "总控台" 2>/dev/null)" || exit 0
 [ -z "$choice" ] && exit 0
@@ -36,6 +36,7 @@ case "$code" in
     act:shot)    mark-shot >/dev/null 2>&1 ;;
     act:record)  exec bash ~/.config/mango/scripts/record_toggle.sh ;;
     act:calendar) exec /usr/bin/dcal ;;
+    act:timer) exec bash ~/.config/mango/scripts/timer.sh ;;
     act:resize) mmsg dispatch setkeymode,resize >/dev/null 2>&1
                 notify-send -a "mango" "缩放模式" "hjkl/方向键=缩放浮窗 · Esc 退出" -t 2500 2>/dev/null ;;
 
