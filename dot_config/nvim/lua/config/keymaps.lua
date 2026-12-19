@@ -14,6 +14,12 @@ map({ "n", "x" }, "<leader>kd", function()
   require("config.translate").show()
 end, { desc = "Translate word" })
 
+-- ====== 内置多光标（Neovim 0.13）======
+-- 原生按键：Q 开关光标、q= follow 模式、<C-L> 清除、gQ 恢复、zq{motion} 批量放置
+-- <C-n> 延续 vim-visual-multi 时代的肌肉记忆，等价于强制添加一个光标
+map("n", "<C-n>", "1Q", { remap = false, desc = "Multi-cursor: add cursor here" })
+map("x", "<C-n>", "Q", { remap = false, desc = "Multi-cursor: cursor per line" })
+
 -- ====== 浮动终端：居中悬浮，定位到当前文件所在目录 ======
 -- 覆盖 LazyVim 默认的 <leader>ft（底部 + 项目根目录）
 map("n", "<leader>ft", function()

@@ -7,7 +7,8 @@
 vim.opt.clipboard = "unnamedplus"
 
 -- 中文编码自动检测
-vim.opt.fileencodings = "utf-8,gbk,gb2312,gb18030,big5,latin1"
+-- 0.13 起 vim.opt 支持表赋值，列表类选项直接写成表
+vim.opt.fileencodings = { "utf-8", "gbk", "gb2312", "gb18030", "big5", "latin1" }
 
 -- 键序列超时（which-key 弹出与映射等待的平衡；500 太钝，300 更跟手）
 vim.opt.timeoutlen = 300

@@ -42,14 +42,14 @@ end
 local PLACEHOLDER = '󰋞  …'
 
 --- 异步获取一言：成功后写缓存，并把 dashboard 上的占位文本换成真格言。
---- 用 vim.system 异步执行 curl，主线程不再阻塞（旧版用 vim.fn.system
---- 同步 curl，网络慢时会卡住 dashboard 最长 5 秒）。
+--- 用 0.13 内置 vim.net.request（回调风格），不再依赖 curl 子进程；
+--- 5 秒超时由 uv 定时器调用 job:close() 取消（timer 挂在模块上防 GC）。
 function M.fetch_async()
-  pcall(vim.system, { 'curl', '-s', '--max-time', '5', 'https://v1.hitokoto.cn' }, { text = true }, function(result)
-    if not result or not result.stdout or result.stdout == '' then
+  local ok, job = pcall(vim.net.request, 'https://v1.hitokoto.cn', {}, function(err, res)
+    if err or not res or not res.body or res.body == '' then
       return
     end
-    local parsed, data = pcall(vim.json.decode, result.stdout)
+    local parsed, data = pcall(vim.json.decode, res.body)
     if not parsed or type(data) ~= 'table' or not data.hitokoto then
       return
     end
@@ -57,6 +57,13 @@ function M.fetch_async()
     M.write_cache(text)
     M._refresh_dashboard(text)
   end)
+  if ok and job then
+    M._cancel_timer = vim.uv.new_timer()
+    M._cancel_timer:start(5000, 0, function()
+      pcall(function() job:close() end)
+      M._cancel_timer = nil
+    end)
+  end
 end
 
 --- 把 dashboard 中的占位文本替换为最新格言
