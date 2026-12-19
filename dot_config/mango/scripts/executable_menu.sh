@@ -36,7 +36,11 @@ case "$code" in
     act:shot)    mark-shot >/dev/null 2>&1 ;;
     act:record)  exec bash ~/.config/mango/scripts/record_toggle.sh ;;
     act:calendar) exec /usr/bin/dcal ;;
+    act:resize) mmsg dispatch setkeymode,resize >/dev/null 2>&1
+                notify-send -a "mango" "缩放模式" "hjkl/方向键=缩放浮窗 · Esc 退出" -t 2500 2>/dev/null ;;
+
     act:justtalk) exec bash ~/.config/mango/scripts/justtalk-toggle.sh ;;
+    act:update)  exec bash ~/.config/mango/scripts/system-update.sh ;;
     act:power)   dms ipc call powermenu toggle >/dev/null 2>&1 ;;
     *) notify-send -a "mango" "总控台" "未知路由: $code" -t 2000 2>/dev/null ;;
 esac
