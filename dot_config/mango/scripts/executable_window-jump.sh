@@ -26,10 +26,29 @@ d = json.load(sys.stdin)
 cs = [c for c in d.get("clients", [])
       if not c.get("is_scratchpad") and not c.get("is_namedscratchpad")]
 cs.sort(key=lambda c: (not c.get("is_focused"), c.get("id", 0)))
+def dwidth(s):
+    # East Asian Width 感知: 全角/几何形状区按 2 列 (◉/● 在 CJK 字体渲染为双宽)
+    w = 0
+    for ch in s or "":
+        o = ord(ch)
+        if (0x1100 <= o <= 0x115F or 0x2E80 <= o <= 0xA4CF or 0xAC00 <= o <= 0xD7A3
+                or 0xF900 <= o <= 0xFAFF or 0xFE30 <= o <= 0xFE4F
+                or 0xFF00 <= o <= 0xFF60 or 0xFFE0 <= o <= 0xFFE6
+                or 0x25A0 <= o <= 0x25FF):
+            w += 2
+        else:
+            w += 1
+    return w
 def pad(s, n):
     s = s or ""
-    w = sum(2 if ord(ch) > 0x2E80 else 1 for ch in s)
-    return s + " " * max(0, n - w) if len(s) <= n else s[:n-1] + "…"
+    if dwidth(s) > n:
+        out = ""
+        for ch in s:
+            if dwidth(out) + dwidth(ch) > n - 1:
+                break
+            out += ch
+        return out + "…"
+    return s + " " * (n - dwidth(s))
 for c in cs:
     tags = c.get("tags") or []
     if c.get("is_minimized"):
@@ -43,7 +62,8 @@ for c in cs:
     title = title[:51] + "…" if len(title) > 52 else title
     appid = c.get("appid") or "?"
     cid = c.get("id")
-    print(f"{mark} {badge:<10} {pad(title, 54)} · {appid[:18]} [id:{cid}]")')"
+    prefix = f"{mark} {badge}"
+    print(f"{pad(prefix, 13)} {pad(title, 52)} · {appid[:18]} [id:{cid}]")')"
 [ -z "$list" ] && { notify-send -a "mango" "窗口跳转" "没有窗口" -t 1200 2>/dev/null; exit 0; }
 # fuzzel 的 lines=0 是"显示0行"而非自适应, 按条目数动态传 --lines
 N_LINES=$(printf '%s\n' "$list" | grep -c .)
