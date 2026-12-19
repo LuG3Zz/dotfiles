@@ -18,7 +18,7 @@ list="焦点到上屏 [focusmon:up]
 光标所在屏电源开关 [sleep]
 虚拟显示器 (Sunshine) [virmon]"
 
-choice="$(printf '%s\n' "$list" | fuzzel "${FZ_ARGS[@]}" --dmenu -p "显示器" 2>/dev/null)" || exit 0
+choice="$(printf '%s\n' "$list" | fuzzel "${FZ_ARGS[@]}" --dmenu -p "🖥 显示器" 2>/dev/null)" || exit 0
 [ -z "$choice" ] && exit 0
 code="$(printf '%s' "$choice" | sed -n 's/^.*\[\([^]]*\)\]$/\1/p')"
 [ -z "$code" ] && exit 0

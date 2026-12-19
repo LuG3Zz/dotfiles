@@ -67,6 +67,8 @@ font={FONT}
 dpi-aware=no
 icon-theme=Papirus
 namespace=layout-picker
+# fuzzel 锚点合法值: top/left/center/bottom 及组合 (无 top-center 这类写法)
+anchor=top
 prompt=布局
 placeholder=输入过滤…
 lines=15

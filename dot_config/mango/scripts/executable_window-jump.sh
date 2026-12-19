@@ -68,7 +68,7 @@ for c in cs:
 # fuzzel 的 lines=0 是"显示0行"而非自适应, 按条目数动态传 --lines
 N_LINES=$(printf '%s\n' "$list" | grep -c .)
 
-choice="$(printf '%s\n' "$list" | fuzzel "${FZ_ARGS[@]}" --lines="$N_LINES" --dmenu -p "跳转" 2>/dev/null)" || exit 0
+choice="$(printf '%s\n' "$list" | fuzzel "${FZ_ARGS[@]}" --lines="$N_LINES" --dmenu -p "⧉ 跳转" 2>/dev/null)" || exit 0
 [ -z "$choice" ] && exit 0
 
 id="$(printf '%s' "$choice" | sed -n 's/^.*\[id:\([0-9]*\)\]$/\1/p')"
