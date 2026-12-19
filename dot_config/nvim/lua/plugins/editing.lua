@@ -16,6 +16,15 @@ return {
     },
   },
 
+  -- ====== 多光标（按键触发加载；插件的全部映射在加载后自动生效）======
+  -- 0.13 内置多光标（Q/zq/q= 等）仍原生可用，主力是这里
+  {
+    "yaocccc/visual-multi.nvim",
+    keys = {
+      { "<C-n>", mode = { "n", "x" }, desc = "Multi-cursor: select word" },
+    },
+  },
+
   -- ====== 光标动画 ======
   {
     "sphamba/smear-cursor.nvim",
@@ -75,9 +84,15 @@ return {
     event = "BufReadPost",
     -- foldlevel = 99 统一在 config/options.lua 设置，避免两处维护
     opts = {
-      provider_selector = function()
-        -- 0.13 内置 LSP foldingRange 支持，lsp 源优先；纯缩进语言回落到 treesitter/indent
-        return { "lsp", "treesitter", "indent" }
+      provider_selector = function(bufnr, _, buftype)
+        -- ufo 返回值只支持 {main, fallback} 两个源，超过两个会直接报错
+        -- 当前 buffer 有支持 foldingRange 的 LSP → lsp 优先、treesitter 兜底；
+        -- 否则 → treesitter 优先、indent 兜底
+        local clients = vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/foldingRange" })
+        if #clients > 0 then
+          return { "lsp", "treesitter" }
+        end
+        return { "treesitter", "indent" }
       end,
       fold_virt_text_handler = function(virt_text, lnum, end_lnum, width, truncate)
         local text = vim.fn.getline(lnum):gsub("^%s+", "")

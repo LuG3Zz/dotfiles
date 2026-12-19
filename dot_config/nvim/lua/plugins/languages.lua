@@ -16,6 +16,28 @@ return {
     },
   },
 
+  -- ====== Markdown 渲染（buffer 内渲染标题/表格/代码块/列表等）======
+  -- <leader>um 开关；vimwiki/rmd/qmd 同样生效。图标自动使用 mini.icons
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    ft = { "markdown", "vimwiki", "rmd", "qmd" },
+    config = function(_, opts)
+      require("render-markdown").setup(opts)
+      Snacks.toggle({
+        name = "Render Markdown",
+        get = require("render-markdown").get,
+        set = require("render-markdown").set,
+      }):map("<leader>um")
+    end,
+    opts = {
+      -- 沿用 LazyVim markdown extra 的调法：代码块块状背景+右侧留白，隐藏角标
+      code = { sign = false, width = "block", right_pad = 1 },
+      heading = { sign = false },
+      -- vimwiki 自己管理复选框语法，交给它
+      checkbox = { enabled = false },
+    },
+  },
+
   -- ====== R 语言（打开 R 文件前加载，保证 auto_start 正常触发）======
   {
     "R-nvim/R.nvim",

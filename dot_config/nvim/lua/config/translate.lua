@@ -33,6 +33,8 @@ function M.show()
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(result, '\n', { plain = true }))
   vim.bo[buf].modifiable = false
   vim.bo[buf].filetype = 'markdown'
+  -- kd 词典输出不参与 markdown 渲染（render-markdown 的 buffer 级开关）
+  pcall(function() require('render-markdown').set_buf(buf, false) end)
 
   local lines = vim.api.nvim_buf_line_count(buf)
   local width = 60

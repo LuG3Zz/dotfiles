@@ -13,6 +13,7 @@ return {
         "lua",
         "markdown",
         "markdown_inline",
+        "html", -- render-markdown 代码块背景需要
         "python",
         "r",
         "rnoweb",
