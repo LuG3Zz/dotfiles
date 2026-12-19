@@ -16,12 +16,8 @@ fcitx5 --replace -d >/dev/null 2>&1 &
 # clipboard history
 wl-paste --type text --watch cliphist store >/dev/null 2>&1 &
 
-# clipboard persist (来源应用关闭后内容不丢; 装了 wl-clip-persist 自动用原生版)
-if command -v wl-clip-persist >/dev/null 2>&1; then
-    wl-clip-persist --clipboard regular >/dev/null 2>&1 &
-else
-    ~/.config/mango/scripts/clipboard-keep.sh >/dev/null 2>&1 &
-fi
+# clipboard persist (来源应用关闭后内容不丢)
+wl-clip-persist --clipboard regular >/dev/null 2>&1 &
 
 # DMS 主题 -> mango 内置 UI 同步 (壁纸换色时标签栏/jump 牌/标题条跟随)
 ~/.config/mango/scripts/theme-sync.sh --daemon >/dev/null 2>&1 &
