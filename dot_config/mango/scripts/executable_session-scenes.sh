@@ -86,11 +86,11 @@ for w in scene.get("windows", []):
             hit = cid; break
     if hit:
         claimed.add(hit)
-        ops.append({"op": "tag", "id": int(hit), "tags": w["tags"],
+        ops.append({"op": "tag", "id": int(hit), "tags": w["tags"], "monitor": w.get("monitor"),
                     "floating": w["floating"], "fullscreen": w["fullscreen"]})
     elif w.get("cmd"):
         ops.append({"op": "spawn", "cmd": w["cmd"], "cwd": w.get("cwd"),
-                    "appid": w["appid"], "tags": w["tags"],
+                    "appid": w["appid"], "tags": w["tags"], "monitor": w.get("monitor"),
                     "floating": w["floating"], "fullscreen": w["fullscreen"]})
     else:
         ops.append({"op": "skip", "appid": w["appid"]})
@@ -117,6 +117,15 @@ PY
             cid=$(jq -r .id <<<"$o"); tgs=$(jq -r '.tags | join("|")' <<<"$o")
             # 必须带 client 定向, 否则打到焦点窗口
             [ -n "$tgs" ] && mmsg dispatch tag,"$tgs" client,"$cid" >/dev/null 2>&1
+            # 多屏位置还原: 快照屏存在且窗口当前不在该屏 → tagmon 送过去
+            mon=$(jq -r '.monitor // ""' <<<"$o")
+            if [ -n "$mon" ]; then
+              mexists=$(mmsg get all-monitors 2>/dev/null | jq -r --arg m "$mon" '.monitors[] | select(.name==$m) | .name' | head -1)
+              curmon=$(mmsg get all-clients 2>/dev/null | jq -r --argjson i "$cid" '.clients[] | select(.id==$i) | .monitor' | head -1)
+              if [ -n "$mexists" ] && [ "$curmon" != "$mon" ]; then
+                mmsg dispatch tagmon,"$mon" client,"$cid" >/dev/null 2>&1
+              fi
+            fi
             fl=$(jq -r .floating <<<"$o"); fu=$(jq -r .fullscreen <<<"$o")
             cur=$(mmsg get all-clients | jq -r --argjson i "$cid" '.clients[] | select(.id==$i) | .is_floating')
             [ "$fl" = "true" ] && [ "$cur" != "true" ] && mmsg dispatch togglefloating client,"$cid" >/dev/null 2>&1
@@ -136,7 +145,15 @@ PY
             done
             if [ -n "$hit" ]; then
                 echo "$hit" >>"$claimed"
-                [ -n "$tgs" ] && mmsg dispatch tag,"$tgs" >/dev/null 2>&1
+                [ -n "$tgs" ] && mmsg dispatch tag,"$tgs" client,"$hit" >/dev/null 2>&1
+                mon=$(jq -r '.monitor // ""' <<<"$o")
+                if [ -n "$mon" ]; then
+                  mexists=$(mmsg get all-monitors 2>/dev/null | jq -r --arg m "$mon" '.monitors[] | select(.name==$m) | .name' | head -1)
+                  curmon=$(mmsg get all-clients 2>/dev/null | jq -r --argjson i "$hit" '.clients[] | select(.id==$i) | .monitor' | head -1)
+                  if [ -n "$mexists" ] && [ "$curmon" != "$mon" ]; then
+                    mmsg dispatch tagmon,"$mon" client,"$hit" >/dev/null 2>&1
+                  fi
+                fi
             else
                 spawn_fail=$((spawn_fail+1))
             fi
