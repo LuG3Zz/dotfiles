@@ -36,6 +36,9 @@ case "$code" in
     act:shot)    mark-shot >/dev/null 2>&1 ;;
     act:record)  exec bash ~/.config/mango/scripts/record_toggle.sh ;;
     act:calendar) exec /usr/bin/dcal ;;
+    act:sleep)   mon=$(mmsg get cursorpos 2>/dev/null | jq -r '.monitor // "eDP-1"')
+                 mmsg dispatch sleep_monitor,"$mon" >/dev/null 2>&1 ;;
+
     act:timer) exec bash ~/.config/mango/scripts/timer.sh ;;
     act:resize) mmsg dispatch setkeymode,resize >/dev/null 2>&1
                 notify-send -a "mango" "缩放模式" "hjkl/方向键=缩放浮窗 · Esc 退出" -t 2500 2>/dev/null ;;
