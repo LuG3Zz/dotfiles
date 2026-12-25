@@ -8,7 +8,7 @@
 # 检测到时写运行态 device-rules.conf 禁用触摸板, 拔掉恢复; mango auto_reload 生效
 # 用法: trackpad-guard.sh [--daemon]
 set -u
-OUT="$HOME/.config/mango/device-rules.conf"
+OUT="$HOME/.config/mango/runtime/device-rules.conf"
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 
 eval_state() {

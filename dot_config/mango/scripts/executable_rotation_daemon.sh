@@ -7,7 +7,7 @@
 # 触摸屏/手写笔随输出 transform 自动跟随, 无需额外处理。
 
 set -u
-CONF="$HOME/.config/mango/rotation.conf"
+CONF="$HOME/.config/mango/runtime/rotation.conf"
 BASE="$HOME/.config/mango/monitor.conf"
 NAME="eDP-1"
 

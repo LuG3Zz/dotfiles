@@ -7,7 +7,7 @@
 set -u
 COLORS_CONF="$HOME/.config/mango/dms/colors.conf"
 PALETTE="$HOME/.cache/dms/dms-colors.json"
-OUT="$HOME/.config/mango/theme-bars.conf"
+OUT="$HOME/.config/mango/runtime/theme-bars.conf"
 [ -n "${MANGO_INSTANCE_SIGNATURE:-}" ] || export MANGO_INSTANCE_SIGNATURE="$(ls -t /run/user/$(id -u)/mango-*.sock | head -1)"
 
 FZ_DIR="$HOME/.cache/mango"
