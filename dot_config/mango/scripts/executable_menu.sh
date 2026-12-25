@@ -36,6 +36,7 @@ case "$code" in
     act:shot)    mark-shot >/dev/null 2>&1 ;;
     act:record)  exec bash ~/.config/mango/scripts/record_toggle.sh ;;
     act:calendar) exec /usr/bin/dcal ;;
+    act:gif) exec bash ~/.config/mango/scripts/gifcut.sh menu ;;
     act:sleep)   mon=$(mmsg get cursorpos 2>/dev/null | jq -r '.monitor // "eDP-1"')
                  mmsg dispatch sleep_monitor,"$mon" >/dev/null 2>&1 ;;
 
